@@ -1,0 +1,7 @@
+node_modules
+.DS_Store
+coverage
+*.zip
+migration-output
+target
+tmp

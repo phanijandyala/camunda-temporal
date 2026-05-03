@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BPMN Migration Studio</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="backdrop backdrop-one"></div>
+    <div class="backdrop backdrop-two"></div>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Camunda-to-Temporal Migration MVP</p>
+          <h1>Assess. Convert. Resolve. Deliver.</h1>
+          <p class="hero-text">
+            Cloud-ready migration cockpit with automation scoring, guided human review,
+            generated Temporal scaffolding, and both download and Git delivery.
+          </p>
+          <div class="hero-badges">
+            <span>SaaS-first UI</span>
+            <span>Self-host friendly</span>
+            <span>Git + bundle delivery</span>
+          </div>
+        </div>
+        <aside class="hero-panel">
+          <div class="hero-panel-label">Migration motion</div>
+          <div class="hero-steps">
+            <div>
+              <strong>1</strong>
+              <span>Assess BPMN + code</span>
+            </div>
+            <div>
+              <strong>2</strong>
+              <span>Score automation potential</span>
+            </div>
+            <div>
+              <strong>3</strong>
+              <span>Generate Temporal scaffold</span>
+            </div>
+            <div>
+              <strong>4</strong>
+              <span>Resolve and export</span>
+            </div>
+          </div>
+        </aside>
+      </header>
+
+      <main class="main-grid">
+        <section class="panel intake-panel">
+          <div class="section-heading">
+            <div>
+              <p class="mini-label">Intake</p>
+              <h2>Analyze a migration candidate</h2>
+            </div>
+            <button id="loadSampleBtn" class="ghost-button" type="button">Load sample</button>
+          </div>
+
+          <form id="analysisForm" class="analysis-form">
+            <div class="field-row">
+              <label>
+                <span>Project</span>
+                <input id="projectName" name="projectName" type="text" value="Order orchestration pilot" />
+              </label>
+              <label>
+                <span>Engine</span>
+                <select id="engine" name="engine">
+                  <option value="camunda">Camunda BPM</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="intake-mode-card">
+              <div class="intake-mode-header">
+                <div>
+                  <p class="mini-label">Project Scan</p>
+                  <h3>Upload a full BPMN project archive</h3>
+                </div>
+                <div class="inline-actions">
+                  <button id="scanArchiveBtn" class="secondary-button" type="button">
+                    Scan project archive
+                  </button>
+                  <button id="clearDiscoveryBtn" class="ghost-button" type="button" disabled>
+                    Clear scan
+                  </button>
+                </div>
+              </div>
+
+              <div class="field-row">
+                <label class="file-field">
+                  <span>Project ZIP archive</span>
+                  <input id="projectArchive" type="file" accept=".zip,application/zip" />
+                </label>
+                <label>
+                  <span>Discovered process</span>
+                  <select id="processSelect" disabled>
+                    <option value="">Scan a project archive first</option>
+                  </select>
+                </label>
+              </div>
+
+              <div id="discoveryState" class="empty-state">
+                Upload a `.zip` archive to discover BPMN definitions, delegates, forms, and related
+                code automatically.
+              </div>
+              <div id="discoverySummary" class="discovery-summary"></div>
+            </div>
+
+            <div class="field-row">
+              <label class="file-field">
+                <span>Manual BPMN XML file</span>
+                <input id="bpmnFile" type="file" accept=".bpmn,.xml,text/xml" />
+              </label>
+              <label class="file-field">
+                <span>Manual code context file</span>
+                <input id="codeFile" type="file" accept=".txt,.java,.kt,.ts,.js,.md" />
+              </label>
+            </div>
+
+            <label>
+              <span>Selected BPMN XML</span>
+              <textarea id="bpmnXml" name="bpmnXml" rows="16" spellcheck="false"></textarea>
+            </label>
+
+            <label>
+              <span>Discovered or manual code context</span>
+              <textarea id="codeContext" name="codeContext" rows="12" spellcheck="false"></textarea>
+            </label>
+
+            <div class="form-actions">
+              <button id="analyzeBtn" class="primary-button" type="submit">Run assessment</button>
+              <p class="hint-text">
+                Scan a full project ZIP or paste BPMN manually. The score combines construct
+                support, code linkage, engine extensions, and integration complexity.
+              </p>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel summary-panel">
+          <div class="section-heading">
+            <div>
+              <p class="mini-label">Scoreboard</p>
+              <h2>Assessment summary</h2>
+            </div>
+          </div>
+          <div id="summaryState" class="empty-state">
+            Scan a project ZIP or paste BPMN XML and optional code context to see automation
+            coverage, confidence, findings, and generated Temporal artifacts.
+          </div>
+          <div id="scoreGrid" class="score-grid"></div>
+          <div id="summaryNarrative" class="summary-narrative"></div>
+        </section>
+
+        <section class="panel findings-panel">
+          <div class="section-heading">
+            <div>
+              <p class="mini-label">Findings</p>
+              <h2>What blocks full automation</h2>
+            </div>
+          </div>
+          <div id="findingsList" class="stack-list empty-state">
+            Findings appear here after the first assessment.
+          </div>
+        </section>
+
+        <section class="panel files-panel">
+          <div class="section-heading">
+            <div>
+              <p class="mini-label">Generated output</p>
+              <h2>Temporal scaffold preview</h2>
+            </div>
+          </div>
+          <div class="file-explorer">
+            <div id="fileList" class="file-list empty-state">Generated files will appear here.</div>
+            <pre id="filePreview" class="file-preview">Run an assessment to preview generated Temporal Java workflow, activity, and migration files.</pre>
+          </div>
+        </section>
+
+        <section class="panel resolution-panel">
+          <div class="section-heading">
+            <div>
+              <p class="mini-label">Guided completion</p>
+              <h2>Human-in-the-loop queue</h2>
+            </div>
+          </div>
+          <div id="resolutionList" class="resolution-list empty-state">
+            Review items will appear here after assessment.
+          </div>
+        </section>
+
+        <section class="panel delivery-panel">
+          <div class="section-heading">
+            <div>
+              <p class="mini-label">Delivery</p>
+              <h2>Export bundle or commit to Git</h2>
+            </div>
+          </div>
+
+          <div class="delivery-grid">
+            <div class="delivery-card">
+              <h3>Download bundle</h3>
+              <p>
+                Download a `.zip` package with the generated Temporal scaffold, assessment,
+                findings, traceability, and source snapshot.
+              </p>
+              <button id="downloadBtn" class="primary-button" type="button" disabled>
+                Download migration bundle
+              </button>
+            </div>
+
+            <form id="gitForm" class="delivery-card">
+              <h3>Commit to Git</h3>
+              <p>
+                Write the same bundle into a local Git repository path and create a commit on a
+                dedicated branch.
+              </p>
+              <label>
+                <span>Repository path</span>
+                <input id="repositoryPath" type="text" value="./demo-target-repo" />
+              </label>
+              <label>
+                <span>Branch name</span>
+                <input id="branchName" type="text" value="migration/order-orchestration" />
+              </label>
+              <label>
+                <span>Commit message</span>
+                <input id="commitMessage" type="text" value="Add Temporal migration bundle" />
+              </label>
+              <label class="checkbox-row">
+                <input id="initializeRepo" type="checkbox" checked />
+                <span>Initialize the target path as a Git repo if needed</span>
+              </label>
+              <button id="gitBtn" class="secondary-button" type="submit" disabled>
+                Commit generated bundle
+              </button>
+            </form>
+          </div>
+
+          <div id="deliveryStatus" class="delivery-status">
+            Delivery actions unlock after a successful assessment.
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" aria-live="polite"></div>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
